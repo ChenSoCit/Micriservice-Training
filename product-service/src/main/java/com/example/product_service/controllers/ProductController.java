@@ -1,0 +1,94 @@
+package com.example.product_service.controllers;
+
+import java.util.List;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.example.product_service.dtos.request.ProductRequest;
+import com.example.product_service.dtos.response.ApiResponse;
+import com.example.product_service.dtos.response.ProductResponse;
+import com.example.product_service.services.ProductService;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+@RestController
+@RequestMapping("/api/v1/products")
+@Slf4j(topic = "PRODUCT_CONTROLLER")
+@RequiredArgsConstructor
+public class ProductController {
+    
+    private final ProductService productService;
+    
+    @PreAuthorize("hasRole('ADMIN')")
+    @PostMapping("/insert")
+    public ResponseEntity<ApiResponse<String>> insertProduct(@RequestBody ProductRequest request){
+        log.info("Request to insert product");
+        
+        productService.insertProduct(request);
+        ApiResponse<String> response = ApiResponse.<String>builder()
+            .code(HttpStatus.OK.value())
+            .message("create product")
+            .data("Create product successfully")
+        .build();
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    public ResponseEntity<ApiResponse<ProductResponse>> getProductById(@PathVariable("id") Integer id) {
+        log.info("Request to get product by ID: {}", id);
+
+        ProductResponse product = productService.getProductById(id);
+        ApiResponse<ProductResponse> response = ApiResponse.<ProductResponse>builder()
+        .code(HttpStatus.OK.value())
+        .message("Get prodcut detail by id")
+        .data(product)
+        .build();
+
+        return ResponseEntity.ok(response);
+    }
+    
+    @PreAuthorize("hasRole('ADMIN')")
+    @PutMapping("/{id}")
+    public ResponseEntity<ApiResponse<ProductResponse>> upDateProduct(@PathVariable("id") Integer id, @RequestBody ProductRequest request) {
+        log.info("Request to update product");
+
+        ProductResponse product = productService.upDateProduct(id, request);
+        ApiResponse<ProductResponse> response = ApiResponse.<ProductResponse>builder()
+            .code(HttpStatus.OK.value())
+            .message("Get prodcut detail by id")
+            .data(product)
+            .build();
+
+        return ResponseEntity.ok(response);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @DeleteMapping("/{id}/user/{userId}")
+    public ResponseEntity<ApiResponse<Integer>> deleteProduct(@PathVariable("id") Integer id,
+                                             @PathVariable("userId") Integer userId) {
+    log.info("Request to delete product id={} by userId={}", id, userId);
+
+    int deletedCount = productService.deleteProduct(id, userId);
+     ApiResponse<Integer> response = ApiResponse.<Integer>builder()
+            .code(HttpStatus.OK.value())
+            .message("Get prodcut detail by id")
+            .data(deletedCount)
+            .build();
+    return ResponseEntity.ok(response);
+
+    }
+
+    
+}

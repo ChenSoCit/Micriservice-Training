@@ -1,0 +1,113 @@
+package com.example.auth_service.service.impl;
+
+
+import java.util.HashMap;
+import java.util.Map;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import com.example.auth_service.client.UserClient;
+import com.example.auth_service.common_lib.LoginRequest;
+import com.example.auth_service.common_lib.UserRegisterRequest;
+import com.example.auth_service.components.JwtTokenUtil;
+import com.example.auth_service.dtos.request.RefreshTokenRequest;
+import com.example.auth_service.dtos.response.JwtTokenResponse;
+import com.example.auth_service.dtos.response.UserLoginResponse;
+import com.example.auth_service.dtos.response.UserResponse;
+import com.example.auth_service.service.AuthService;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+@Service
+@Slf4j(topic="AUTH SERVICE")
+@RequiredArgsConstructor
+public class AuthServiceImpl implements AuthService{
+    private final UserClient userClient;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtTokenUtil jwtTokenUtil;
+
+    @Override
+    public JwtTokenResponse login(LoginRequest request) {
+        UserLoginResponse user = userClient.getByUserName(request.getUserName());
+
+        if(user == null | !passwordEncoder.matches(request.getPassword(), user.getPassWord())){
+            throw new RuntimeException("Invalid username or password");
+        }
+
+        // tao claims
+        Map<String, Object> claims = new HashMap<>();
+        String roleName  = userClient.checkRole(user.getId());
+        claims.put("role", roleName);
+
+        String accessToken = jwtTokenUtil.generateAccessToken(claims, user.getUserName());
+        String refreshToken = jwtTokenUtil.generateRefreshToken(user.getUserName());
+
+        return JwtTokenResponse.builder()
+            .accessToken(accessToken)
+            .refreshToken(refreshToken)
+            .tokenType("Bearer")
+            .exporationTime(jwtTokenUtil.getAccessTokenExpiration())
+            .build();
+    }
+
+
+    @Override
+    public UserResponse register(UserRegisterRequest request) {
+        
+        // ma hoa password
+        String password = request.getPassword();
+        String encodePassword =  passwordEncoder.encode(password);
+
+        UserRegisterRequest req = UserRegisterRequest.builder()
+            .firstName(request.getFirstName())
+            .lastName(request.getLastName())
+            .email(request.getEmail())
+            .dateOfBirth(request.getDateOfBirth())
+            .gender(request.getGender())
+            .address(request.getAddress())
+            .phoneNumber(request.getPhoneNumber())
+            .roleId(request.getRoleId())
+            .password(encodePassword)
+            .userName(request.getUserName())
+        .build();
+
+        
+        UserResponse response = userClient.create(req);
+        return response;
+    }
+
+    @Override
+    public JwtTokenResponse refresToken(RefreshTokenRequest request) {
+        String refreshToken = request.getRefreshToken();
+        
+        if(!jwtTokenUtil.validateToken(refreshToken)){
+            throw new RuntimeException("Invalid refrsh token");
+        }
+
+        String username = jwtTokenUtil.getUsernameFromToken(refreshToken);
+        log.info("username: {}", username);
+        UserLoginResponse user = userClient.getByUserName(username);
+        
+
+        if(user == null){
+            throw new RuntimeException("User not found");
+        }
+
+        Map<String, Object> claims = new HashMap<>();
+        String roleName  = userClient.checkRole(user.getId());
+        claims.put("role", roleName);
+
+        String newAccessToken = jwtTokenUtil.generateAccessToken(claims, username);
+        String newRefreshToken = jwtTokenUtil.generateRefreshToken(username);
+
+        return JwtTokenResponse.builder()
+        .accessToken(newAccessToken)
+        .refreshToken(newRefreshToken)
+        .tokenType("Bearer")
+        .exporationTime(jwtTokenUtil.getAccessTokenExpiration())
+        .build();
+    }
+
+}
