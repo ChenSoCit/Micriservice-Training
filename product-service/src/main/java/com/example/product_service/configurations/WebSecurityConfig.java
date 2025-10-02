@@ -16,7 +16,6 @@ import com.example.product_service.components.CustomAccessDeniedHandler;
 import com.example.product_service.components.CustomAuthenticationEntryPoint;
 import com.example.product_service.components.CustomAuthenticationFilter;
 import com.example.product_service.components.InternalApiAuthFilter;
-import com.example.product_service.components.InternalApiAuthInterceptor;
 
 @Configuration
 @EnableMethodSecurity

@@ -3,8 +3,11 @@ package com.example.product_service.services;
 import java.util.List;
 
 import com.example.product_service.dtos.request.ProductRequest;
+import com.example.product_service.dtos.response.PageResponse;
+import com.example.product_service.dtos.response.ProductPageResponse;
 import com.example.product_service.dtos.response.ProductResponse;
 import com.example.product_service.dtos.response.TopSellingProductResponse;
+
 
 
 public interface  ProductService {
@@ -21,4 +24,8 @@ public interface  ProductService {
     void increaseStockProduct(Integer productId, Integer quantity);
 
     List<TopSellingProductResponse> getTopSellingProducts();
+
+    ProductPageResponse searchProduct(String keyword, int page, int size);
+
+    ProductPageResponse findByPrice(String keyword, int page, int size);
 }

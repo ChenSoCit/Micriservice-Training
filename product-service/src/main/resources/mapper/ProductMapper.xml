@@ -105,6 +105,60 @@
     where id = #{id,jdbcType=INTEGER}
   </delete>
 
+  <select id="searchProduct" resultType="com.example.product_service.models.Product">
+    SELECT 
+      id
+    , name_product AS nameProduct
+    , description
+    , price
+    , stock_quantity AS stockQuantity
+    , created_at AS createdAt
+    , updated_at AS updatedAt
+    , category_id AS categoryId
+    FROM 
+    products
+     <where>
+        <if test="keyword != null and keyword != ''">
+            AND LOWER(name_product) LIKE CONCAT('%', LOWER(#{keyword}), '%')
+        </if>
+    </where>
+    LIMIT #{limit} OFFSET #{offset}
+</select>
+
+<select id="countByName" resultType="long">
+    SELECT COUNT(1) FROM products
+    <where>
+        <if test="keyword != null and keyword != ''">
+            AND LOWER(name_product) LIKE CONCAT('%', LOWER(#{keyword}), '%')
+        </if>
+    </where>
+</select>
+
+<select id="findAllByPrice" resultType="com.example.product_service.models.Product" >
+    SELECT 
+      id
+    , name_product AS nameProduct
+    , description
+    , price
+    , stock_quantity AS stockQuantity
+    , created_at AS createdAt
+    , updated_at AS updatedAt
+    , category_id AS categoryId
+    FROM 
+    products
+
+    ORDER BY price
+    <choose>
+        <when test="sort == 'DESC'">DESC</when>
+        <otherwise>ASC</otherwise>
+    </choose>
+    LIMIT #{limit} OFFSET #{offset}
+</select>
+
+<select id="countAll" resultType="long">
+    SELECT COUNT(1) FROM products
+</select>
+
   <insert id="insertSelective" parameterType="com.example.product_service.models.Product">
     <selectKey keyProperty="id" order="AFTER" resultType="java.lang.Integer">
       PostgreSQL

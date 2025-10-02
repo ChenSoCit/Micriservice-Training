@@ -1,6 +1,5 @@
 package com.example.product_service.controllers;
 
-import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -12,13 +11,17 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.product_service.dtos.request.ProductRequest;
 import com.example.product_service.dtos.response.ApiResponse;
+import com.example.product_service.dtos.response.PageResponse;
+import com.example.product_service.dtos.response.ProductPageResponse;
 import com.example.product_service.dtos.response.ProductResponse;
 import com.example.product_service.services.ProductService;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -32,7 +35,7 @@ public class ProductController {
     
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/insert")
-    public ResponseEntity<ApiResponse<String>> insertProduct(@RequestBody ProductRequest request){
+    public ResponseEntity<ApiResponse<String>> insertProduct(@Valid @RequestBody ProductRequest request){
         log.info("Request to insert product");
         
         productService.insertProduct(request);
@@ -45,7 +48,6 @@ public class ProductController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public ResponseEntity<ApiResponse<ProductResponse>> getProductById(@PathVariable("id") Integer id) {
         log.info("Request to get product by ID: {}", id);
 
@@ -90,5 +92,23 @@ public class ProductController {
 
     }
 
-    
+    @GetMapping("/search")
+    public ResponseEntity<ProductPageResponse> searchProduct(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size){
+            
+        ProductPageResponse pageResponse = productService.searchProduct( keyword, page, size);
+        return ResponseEntity.ok(pageResponse);
+    }
+
+    @GetMapping("/sort")
+    public ResponseEntity<ProductPageResponse> findByPrice(
+            @RequestParam(required = false) String sort,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size){
+        ProductPageResponse pageResponse = productService.findByPrice(sort, page, size);
+        return ResponseEntity.ok(pageResponse);
+    }
+         
 }

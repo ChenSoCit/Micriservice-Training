@@ -19,4 +19,5 @@ public class InternalApiAuthInterceptor implements RequestInterceptor{
         template.header(API_KEY_HEADER, internalApiKey);
     }
 
+    
 }

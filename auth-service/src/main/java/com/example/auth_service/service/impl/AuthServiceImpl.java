@@ -32,7 +32,7 @@ public class AuthServiceImpl implements AuthService{
     public JwtTokenResponse login(LoginRequest request) {
         UserLoginResponse user = userClient.getByUserName(request.getUserName());
 
-        if(user == null | !passwordEncoder.matches(request.getPassword(), user.getPassWord())){
+        if(user == null || !passwordEncoder.matches(request.getPassword(), user.getPassWord())){
             throw new RuntimeException("Invalid username or password");
         }
 

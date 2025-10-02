@@ -1,25 +1,31 @@
 package com.example.product_service.services.impl;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.example.product_service.clients.OrderDetailClient;
 import com.example.product_service.clients.UserClient;
-import com.example.product_service.commons.UserResponse;
 import com.example.product_service.dtos.request.ProductRequest;
 import com.example.product_service.dtos.response.ApiResponse;
+import com.example.product_service.dtos.response.PageResponse;
+import com.example.product_service.dtos.response.ProductPageResponse;
 import com.example.product_service.dtos.response.ProductResponse;
 import com.example.product_service.dtos.response.TopProductStatResponse;
 import com.example.product_service.dtos.response.TopSellingProductResponse;
 import com.example.product_service.exceptions.BadRequestException;
 import com.example.product_service.mappers.ProductMapper;
+import com.example.product_service.mapstruct.ProductMapStruct;
 import com.example.product_service.models.Product;
 import com.example.product_service.services.ProductService;
 
-import feign.FeignException;
+
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
@@ -31,20 +37,17 @@ public class ProductServiceImpl implements ProductService {
     private final ProductMapper productMapper;
     private final UserClient userClient;
     private final OrderDetailClient orderDetailClient;
+    private final ProductMapStruct productMapstruct;
 
     @Override
     @Transactional
     public int insertProduct(ProductRequest request) {
         log.info("Inserting product: {}", request);
         
-        Product req = Product.builder()
-                .nameProduct(request.getNameProduct())
-                .description(request.getDescription())
-                .price(request.getPrice())
-                .stockQuantity(request.getStockQuantity())
-                .categoryId(request.getCategoryId())
-                .build();
-        return productMapper.insertProduct(req);
+        // mapstruct
+        Product product = productMapstruct.toProduct(request);
+              
+        return productMapper.insertProduct(product);
     }
 
     @Override
@@ -145,6 +148,46 @@ public class ProductServiceImpl implements ProductService {
         }
         return result;
         
+    }
+
+    @Override
+    public ProductPageResponse searchProduct(String keyword, int page, int size) {
+        
+        int offset = (page - 1) * size;
+        String safeKeyword = (keyword == null || keyword.isBlank()) ? null : keyword.trim();
+
+        long totalElements = productMapper.countByName(safeKeyword);
+        List<ProductResponse> productPage = productMapper.searchProduct(safeKeyword, size, offset);
+        int totalPages = (int) Math.ceil((double)totalElements/size);
+        
+        ProductPageResponse productPageResponse = new ProductPageResponse();
+        productPageResponse.setPageNumber(page);
+        productPageResponse.setPageSize(size);
+        productPageResponse.setTotalElements(totalElements);
+        productPageResponse.setTotalPages(totalPages);
+        productPageResponse.setProduct(productPage);
+
+        return productPageResponse;
+       
+    }
+
+    @Override
+    public ProductPageResponse findByPrice(String sort,int page, int size) {
+        int offset = (page - 1) * size;
+
+        String sortdir = (sort == null || !"DESC".equalsIgnoreCase(sort)) ? "ASC" : "DESC";
+        long totalElements = productMapper.countAll();
+        List<ProductResponse> productPage = productMapper.findAllByPrice(sortdir, size, offset);
+        int totalPages = (int) Math.ceil((double)totalElements/size);
+
+        ProductPageResponse productPageResponse = new ProductPageResponse();
+        productPageResponse.setPageNumber(page);
+        productPageResponse.setPageSize(size);
+        productPageResponse.setTotalElements(totalElements);
+        productPageResponse.setTotalPages(totalPages);
+        productPageResponse.setProduct(productPage);
+
+        return productPageResponse;
     }
 
     

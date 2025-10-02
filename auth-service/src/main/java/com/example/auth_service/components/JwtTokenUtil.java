@@ -3,6 +3,7 @@ package com.example.auth_service.components;
 import java.security.Key;
 import java.util.Date;
 import java.util.Map;
+import java.util.function.Function;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -72,13 +73,32 @@ public class JwtTokenUtil {
         }
     }
 
+    public Claims extractAllClaims(String token){
+        return Jwts.parserBuilder()
+                    .setSigningKey(getSignKey())
+                    .build()
+                    .parseClaimsJws(token)
+                    .getBody();
+    }
+
+    public <T> T extractClaims(String token, Function<Claims, T> claimsResolver){
+        final Claims claims = extractAllClaims(token);
+        return claimsResolver.apply(claims);
+    }
+
+    public boolean isTokenExpired(String token){
+        Date expirationDate = this.extractClaims(token, Claims::getExpiration);
+        return expirationDate.before(new java.util.Date());
+    }
+
+    public String extractUsername(String token){
+        return extractClaims(token, Claims::getSubject);
+    }
+
     public boolean validateToken(String token){
         try {
-            Jwts.parserBuilder()
-                .setSigningKey(getSignKey())
-                .build()
-                .parseClaimsJws(token);
-            return true;
+            extractAllClaims(token);
+            return !isTokenExpired(token);
         } catch (Exception e) {
             log.error("Invalid token:{}", e.getMessage());
             return false;
