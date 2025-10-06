@@ -1,7 +1,7 @@
 package com.example.user_service.controllers;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -11,13 +11,15 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
 import com.example.user_service.dtos.request.UserRequest;
 import com.example.user_service.dtos.response.ApiResponse;
 import com.example.user_service.dtos.response.UserResponse;
 import com.example.user_service.dtos.response.UserWithOrderResponse;
 import com.example.user_service.services.UserService;
+
 import lombok.extern.slf4j.Slf4j;
-import java.security.Principal;
+
 
 @RestController
 @Slf4j(topic = "USER_CONTROLLER")
@@ -28,7 +30,6 @@ public class UserController {
     private UserService userService;
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public ResponseEntity<ApiResponse<UserResponse>> getUserById(@PathVariable int id) {
         log.info("Received request to get user by ID: {}", id);
 

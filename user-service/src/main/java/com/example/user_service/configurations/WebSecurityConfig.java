@@ -7,9 +7,7 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
-import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 import com.example.user_service.component.CustomAuthenticationFilter;
 import com.example.user_service.component.InternalApiAuthFilter;
@@ -31,15 +29,15 @@ public class WebSecurityConfig {
         // Vô hiệu hóa CSRF vì chúng ta dùng token-based authentication (stateless)
         .csrf(AbstractHttpConfigurer::disable)
 
-        // Cấu hình session management là STATELESS
-        // Vì mỗi request đều phải chứa thông tin xác thực, không dựa vào session phía server
-        .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+        // // Cấu hình session management là STATELESS
+        // // Vì mỗi request đều phải chứa thông tin xác thực, không dựa vào session phía server
+        // .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
-        // Thêm các filter vào đúng vị trí trong chuỗi filter của Spring Security
-        // Filter nội bộ sẽ chạy trước
-        .addFilterBefore(internalApiAuthFilter, UsernamePasswordAuthenticationFilter.class)
-        // Filter cho người dùng chạy sau
-        .addFilterAfter(customAuthenticationFilter, InternalApiAuthFilter.class )
+        // // Thêm các filter vào đúng vị trí trong chuỗi filter của Spring Security
+        // // Filter nội bộ sẽ chạy trước
+        // .addFilterBefore(internalApiAuthFilter, UsernamePasswordAuthenticationFilter.class)
+        // // Filter cho người dùng chạy sau
+        // .addFilterAfter(customAuthenticationFilter, InternalApiAuthFilter.class )
 
         // Cấu hình phân quyền cho các request
         .authorizeHttpRequests(auth -> auth
@@ -48,7 +46,7 @@ public class WebSecurityConfig {
 
                 
                 // request khác → yêu cầu authenticated
-                .anyRequest().authenticated()
+                .anyRequest().permitAll()
         );
         return http.build();
     }

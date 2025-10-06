@@ -1,9 +1,6 @@
 server:
   port: 8083
 
-jwt:
-  secretkey: N4JMc7j9nT1+f9fUO4qH4dFqM8GkX5KYn0v8mJZHJ2E=
-
 spring:
   application:
     name: api-gateway
@@ -55,25 +52,18 @@ spring:
             - Path=/api/v1/auth/**
           filters:
             - StripPrefix=0
+        
+        # Route cho Client-Server
+        - id: client-server
+          uri: lb://client-server
+          predicates:
+            - Path=/api/v1/client/**
+          filters:
+            - StripPrefix=0
 
 eureka:
-  instance: 
-    hostname: localhost
-    prefer-ip-address: true
-    instance-id: ${spring.application.name}:${server.port}
   client:
     service-url:
-      defaultZone: http://localhost:8761/eureka/ 
-
-
-
-management:
-  endpoints:
-    web:
-      exposure:
-        include: "*"
-
-logging:
-  level:
-    org.springframework.cloud.gateway: DEBUG
-
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
