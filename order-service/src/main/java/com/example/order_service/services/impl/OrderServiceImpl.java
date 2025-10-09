@@ -8,12 +8,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.example.order_service.clients.UserClient;
-import com.example.order_service.commons.OrderDetailResponse;
 import com.example.order_service.commons.OrderStatus;
-import com.example.order_service.commons.UserResponse;
 import com.example.order_service.dtos.request.OrderRequest;
 import com.example.order_service.dtos.response.CntOrderResponse;
+import com.example.order_service.dtos.response.OrderDetailResponse;
 import com.example.order_service.dtos.response.OrderResponse;
+import com.example.order_service.dtos.response.UserResponse;
 import com.example.order_service.mappers.OrderMapper;
 import com.example.order_service.models.Order;
 import com.example.order_service.services.OrderService;

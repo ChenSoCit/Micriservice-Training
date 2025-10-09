@@ -2,7 +2,6 @@ package com.example.user_service.dtos.response;
 
 import java.util.List;
 
-import com.example.user_service.commons.OrderResponse;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import lombok.AllArgsConstructor;

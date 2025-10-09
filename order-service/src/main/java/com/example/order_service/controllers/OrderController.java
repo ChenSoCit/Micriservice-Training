@@ -15,10 +15,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.example.order_service.commons.OrderDetailResponse;
 import com.example.order_service.dtos.request.OrderRequest;
 import com.example.order_service.dtos.response.ApiResponse;
 import com.example.order_service.dtos.response.CntOrderResponse;
+import com.example.order_service.dtos.response.OrderDetailResponse;
 import com.example.order_service.dtos.response.OrderResponse;
 import com.example.order_service.services.OrderService;
 
@@ -32,7 +32,6 @@ public class OrderController {
     private OrderService orderService;
 
     @PostMapping("")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public ResponseEntity<ApiResponse<String>> createOrder(@RequestBody OrderRequest request) {
         log.debug("REST request to save Order : {}", request);
         String rows = orderService.createOrder(request);
@@ -46,21 +45,18 @@ public class OrderController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public ResponseEntity<ApiResponse<OrderDetailResponse>> getOrderById(@PathVariable("id") int id) {
         log.debug("REST request to get Order by id : {}", id);
-        OrderDetailResponse order = orderService.getOrderById(id);
 
         ApiResponse<OrderDetailResponse> response = ApiResponse.<OrderDetailResponse>builder()
             .code(HttpStatus.OK.value())
             .message("Get order detail by id")
-            .data(order)
+            .data(orderService.getOrderById(id))
             .build();
         return ResponseEntity.ok(response);
     }
 
     @GetMapping("/user/{userId}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public ResponseEntity<ApiResponse<List<OrderResponse>>> getOrderByUserId(@PathVariable("userId") int userId) {
         log.debug("REST request to get Order by userId : {}", userId);
         List<OrderResponse> getOrder = orderService.getOrderByUserId(userId);
@@ -74,7 +70,6 @@ public class OrderController {
     }
 
     @GetMapping("/statistics/by-user/{userId}")
-    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<CntOrderResponse>> countOrders(@PathVariable("userId") int userId) {
         log.debug("REST request to count Orders");
         CntOrderResponse result = orderService.statisOrder(userId);
@@ -88,7 +83,6 @@ public class OrderController {
     }
 
     @DeleteMapping("/user/{userId}")
-    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<Integer>> deleteUser(@PathVariable("userId") int userId) {
         log.debug("REST request to delete Orders of User with id : {}", userId);
         int result = orderService.deleteUser(userId);
@@ -102,7 +96,6 @@ public class OrderController {
     }
 
     @DeleteMapping("/order/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<Integer>> deleteOrder(@PathVariable("id") int id) {
         log.debug("REST request to delete Orders of User with id : {}", id);
         int result = orderService.deleteOrder(id);
@@ -116,7 +109,6 @@ public class OrderController {
     } 
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('USER')")
     public ResponseEntity<ApiResponse<OrderResponse>> updateOrder(@PathVariable("id") int id
                                                     , @RequestBody OrderRequest request){
         OrderResponse order = orderService.updateOrder(id, request);    

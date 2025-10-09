@@ -9,8 +9,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.example.user_service.clients.OrderClient;
-import com.example.user_service.commons.OrderResponse;
 import com.example.user_service.dtos.request.UserRequest;
+import com.example.user_service.dtos.response.OrderResponse;
 import com.example.user_service.dtos.response.UserLoginResponse;
 import com.example.user_service.dtos.response.UserResponse;
 import com.example.user_service.dtos.response.UserWithOrderResponse;
@@ -130,22 +130,14 @@ public class UserServiceImpl implements UserService{
         log.info("Deleting user with ID: {}", userId);
 
         UserResponse user = userMapper.getUserById(userId);
-
-        Role role = roleMapper.getRoleById(user.getRoleId());
-
-        if(!"ADMIN".equalsIgnoreCase(role.getName())) {
-            int  deleteOrders = orderClient.deleteOrder(userId);
-
-            log.info("Deleted {} orders for user {}", deleteOrders, userId);
-
-
-            // Xóa user
-            int deleteUser = userMapper.deleteUser(userId);
-            log.info("Deleted user with ID: {}", userId);
-            return deleteUser;
+        if(user == null){
+            throw new ResourceNotFoundException("User not found id "+userId);
         }
-
-        throw new IllegalArgumentException("Cannot delete user with ADMIN role");
+        int deleteUser = userMapper.deleteUser(userId);
+        if(deleteUser != 1){
+            throw new BadRequestException("Delete user to database fail");
+        }
+        return deleteUser;
     }
 
     @Override

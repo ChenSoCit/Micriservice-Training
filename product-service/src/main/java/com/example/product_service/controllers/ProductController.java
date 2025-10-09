@@ -3,7 +3,6 @@ package com.example.product_service.controllers;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -16,7 +15,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.example.product_service.dtos.request.ProductRequest;
 import com.example.product_service.dtos.response.ApiResponse;
-import com.example.product_service.dtos.response.PageResponse;
 import com.example.product_service.dtos.response.ProductPageResponse;
 import com.example.product_service.dtos.response.ProductResponse;
 import com.example.product_service.services.ProductService;
@@ -33,7 +31,7 @@ public class ProductController {
     
     private final ProductService productService;
     
-    @PreAuthorize("hasRole('ADMIN')")
+
     @PostMapping("/insert")
     public ResponseEntity<ApiResponse<String>> insertProduct(@Valid @RequestBody ProductRequest request){
         log.info("Request to insert product");
@@ -61,7 +59,7 @@ public class ProductController {
         return ResponseEntity.ok(response);
     }
     
-    @PreAuthorize("hasRole('ADMIN')")
+
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<ProductResponse>> upDateProduct(@PathVariable("id") Integer id, @RequestBody ProductRequest request) {
         log.info("Request to update product");
@@ -76,16 +74,15 @@ public class ProductController {
         return ResponseEntity.ok(response);
     }
 
-    @PreAuthorize("hasRole('ADMIN')")
-    @DeleteMapping("/{id}/user/{userId}")
-    public ResponseEntity<ApiResponse<Integer>> deleteProduct(@PathVariable("id") Integer id,
-                                             @PathVariable("userId") Integer userId) {
-    log.info("Request to delete product id={} by userId={}", id, userId);
+   
+    @DeleteMapping("/{id}")
+    public ResponseEntity<ApiResponse<Integer>> deleteProduct(@PathVariable("id") Integer id
+                                            ) {
 
-    int deletedCount = productService.deleteProduct(id, userId);
+    int deletedCount = productService.deleteProduct(id);
      ApiResponse<Integer> response = ApiResponse.<Integer>builder()
             .code(HttpStatus.OK.value())
-            .message("Get prodcut detail by id")
+            .message("del prodcut detail by id")
             .data(deletedCount)
             .build();
     return ResponseEntity.ok(response);

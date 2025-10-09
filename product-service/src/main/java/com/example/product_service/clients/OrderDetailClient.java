@@ -7,7 +7,7 @@ import com.example.product_service.dtos.response.ApiResponse;
 import com.example.product_service.dtos.response.TopProductStatResponse;
 
 
-@FeignClient(name = "orderdetail-service", path = "/api/v1/order-detail")
+@FeignClient(name = "orderdetail-service", path = "/api/internal/order-detail")
 public interface  OrderDetailClient {
     
     @GetMapping("/statistics/top-products")

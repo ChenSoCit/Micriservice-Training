@@ -3,7 +3,6 @@ package com.example.user_service.controllers;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -43,7 +42,6 @@ public class UserController {
     }
 
     @GetMapping("/{userId}/orders")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public ResponseEntity<ApiResponse<UserWithOrderResponse>> getUserWithOrder(@PathVariable("userId") int userId){
         UserWithOrderResponse res1 = userService.getUserWithOrder(userId);
         ApiResponse<UserWithOrderResponse> response = ApiResponse.<UserWithOrderResponse>builder()
@@ -57,7 +55,6 @@ public class UserController {
 
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<String>> deleteUser(@PathVariable int id) {
         log.info("Received request to delete user by ID: {}", id);
         userService.deleteUser(id);
@@ -72,7 +69,6 @@ public class UserController {
     }
 
     @PutMapping("/{userId}")
-    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ApiResponse<UserResponse>> updateUser(@PathVariable("userId") int userId
                                                     , @RequestBody UserRequest request){
         log.info("Update user for request: {}", request);

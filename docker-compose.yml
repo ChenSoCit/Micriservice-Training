@@ -82,6 +82,31 @@ services:
     networks:
       - micro-net
 
+  auth-service:
+    build: ./auth-service
+    container_name: auth-service
+    ports:
+      - "8086:8086"
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-server:8761/eureka/
+    depends_on:
+      - discovery-server
+    networks:
+      - micro-net
+
+  client-server:
+    build: ./client-server
+    container_name: client-server
+    ports:
+      - "8087:8087"
+    environment:
+      EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-server:8761/eureka/
+    depends_on:
+      - api-gateway
+      - discovery-server
+    networks:
+      - micro-net
+
 networks:
   micro-net:
     driver: bridge

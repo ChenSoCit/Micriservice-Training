@@ -1,5 +1,7 @@
 package com.example.auth_service.dtos.response;
 
+import java.util.Date;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -13,5 +15,6 @@ public class JwtTokenResponse {
     private String accessToken;
     private String refreshToken;
     private String tokenType;
-    private Long exporationTime;
+    // keep existing name used elsewhere in project
+    private Date exporationTime;
 }

@@ -1,10 +1,8 @@
 package com.example.product_service.services.impl;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
+
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,7 +11,6 @@ import com.example.product_service.clients.OrderDetailClient;
 import com.example.product_service.clients.UserClient;
 import com.example.product_service.dtos.request.ProductRequest;
 import com.example.product_service.dtos.response.ApiResponse;
-import com.example.product_service.dtos.response.PageResponse;
 import com.example.product_service.dtos.response.ProductPageResponse;
 import com.example.product_service.dtos.response.ProductResponse;
 import com.example.product_service.dtos.response.TopProductStatResponse;
@@ -78,30 +75,13 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public int deleteProduct(Integer id, Integer userId) {
-        log.info("Deleting product by ID={} requested by userId={}", id, userId);
-
-        ApiResponse<String> role = userClient.checkRole(userId);
-        String roleName = role.getData();
-
-        if (roleName == null) {
-            log.error("User with ID {} not found or role not available", userId);
-            throw new BadRequestException("User not found or invalid role");
-        }
-
-        if (!"ADMIN".equalsIgnoreCase(roleName)) {
-            log.error("User with ID {} is not admin, actual role={}", userId, roleName);
-            throw new BadRequestException("User is not admin");
-        }
-
+    public int deleteProduct(Integer id) {
         int deletedCount = productMapper.deleteProduct(id);
 
         if (deletedCount == 0) {
             log.warn("No product found with ID={} to delete", id);
             throw new BadRequestException("Product not found with id=" + id);
         }
-
-        log.info("Product with ID={} deleted successfully by userId={}", id, userId);
         return deletedCount;
     }
 

@@ -34,10 +34,8 @@ public class UserLoginResponse {
 
     private String phone;
 
-    @JsonProperty("pass_word")
     private String passWord;
 
-    @JsonProperty("user_name")
     private String userName;
 
     @JsonProperty("role_id")

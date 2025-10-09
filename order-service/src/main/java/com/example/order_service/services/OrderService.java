@@ -2,8 +2,7 @@ package com.example.order_service.services;
 
 import java.math.BigDecimal;
 import java.util.List;
-
-import com.example.order_service.commons.OrderDetailResponse;
+import com.example.order_service.dtos.response.OrderDetailResponse;
 import com.example.order_service.commons.OrderStatus;
 import com.example.order_service.dtos.request.OrderRequest;
 import com.example.order_service.dtos.response.CntOrderResponse;

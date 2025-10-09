@@ -17,7 +17,7 @@ public interface  ProductService {
 
     ProductResponse upDateProduct(Integer id, ProductRequest request);
 
-    int deleteProduct(Integer id, Integer userId);
+    int deleteProduct(Integer id);
 
     void decreaseStockProduct(Integer productId, Integer quantity);
 

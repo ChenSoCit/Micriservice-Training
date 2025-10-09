@@ -113,4 +113,18 @@ public class JwtTokenUtil {
     public Long getAccessTokenExpiration(){
         return accessTokenExpiration;
     }
+    // Thêm: trả về ngày giờ hết hạn của access token hiện tại (java.util.Date)
+    public Date getAccessTokenExpiryDate() {
+        return new Date(System.currentTimeMillis() + accessTokenExpiration);
+    }
+
+    // Thêm: trích xuất ngày hết hạn trực tiếp từ token
+    public Date getExpirationDateFromToken(String token) {
+        try {
+            return extractClaims(token, Claims::getExpiration);
+        } catch (Exception e) {
+            log.error("Cannot extract expiration from token: {}", e.getMessage());
+            return null;
+        }
+    }
 }

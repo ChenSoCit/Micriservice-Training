@@ -5,7 +5,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
-import com.example.order_service.commons.UserResponse;
+import com.example.order_service.dtos.response.UserResponse;
 
 @FeignClient(name = "user-service", path="/api/internal/users")
 public interface UserClient {

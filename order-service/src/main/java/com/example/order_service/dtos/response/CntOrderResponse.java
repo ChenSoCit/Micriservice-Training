@@ -3,7 +3,6 @@ package com.example.order_service.dtos.response;
 
 import java.math.BigDecimal;
 
-import com.example.order_service.commons.UserResponse;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import lombok.AllArgsConstructor;

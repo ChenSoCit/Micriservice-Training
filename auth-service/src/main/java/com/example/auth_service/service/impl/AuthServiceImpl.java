@@ -8,13 +8,14 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.example.auth_service.client.UserClient;
-import com.example.auth_service.common_lib.LoginRequest;
-import com.example.auth_service.common_lib.UserRegisterRequest;
 import com.example.auth_service.components.JwtTokenUtil;
+import com.example.auth_service.dtos.request.LoginRequest;
 import com.example.auth_service.dtos.request.RefreshTokenRequest;
+import com.example.auth_service.dtos.request.UserRegisterRequest;
 import com.example.auth_service.dtos.response.JwtTokenResponse;
 import com.example.auth_service.dtos.response.UserLoginResponse;
 import com.example.auth_service.dtos.response.UserResponse;
+import com.example.auth_service.exception.ResourceNotFoundException;
 import com.example.auth_service.service.AuthService;
 
 import lombok.RequiredArgsConstructor;
@@ -33,7 +34,7 @@ public class AuthServiceImpl implements AuthService{
         UserLoginResponse user = userClient.getByUserName(request.getUserName());
 
         if(user == null || !passwordEncoder.matches(request.getPassword(), user.getPassWord())){
-            throw new RuntimeException("Invalid username or password");
+            throw new com.example.auth_service.exception.BadRequestException("Invalid username or password");
         }
 
         // tao claims
@@ -48,7 +49,7 @@ public class AuthServiceImpl implements AuthService{
             .accessToken(accessToken)
             .refreshToken(refreshToken)
             .tokenType("Bearer")
-            .exporationTime(jwtTokenUtil.getAccessTokenExpiration())
+            .exporationTime(jwtTokenUtil.getAccessTokenExpiryDate())
             .build();
     }
 
@@ -79,20 +80,20 @@ public class AuthServiceImpl implements AuthService{
     }
 
     @Override
-    public JwtTokenResponse refresToken(RefreshTokenRequest request) {
-        String refreshToken = request.getRefreshToken();
+    public JwtTokenResponse refreshToken(RefreshTokenRequest request) {
+        String Token = request.getRefreshToken();
         
-        if(!jwtTokenUtil.validateToken(refreshToken)){
-            throw new RuntimeException("Invalid refrsh token");
+        if(!jwtTokenUtil.validateToken(Token)){
+            throw new com.example.auth_service.exception.BadRequestException("Invalid refresh token");
         }
 
-        String username = jwtTokenUtil.getUsernameFromToken(refreshToken);
+        String username = jwtTokenUtil.getUsernameFromToken(Token);
         log.info("username: {}", username);
         UserLoginResponse user = userClient.getByUserName(username);
         
 
         if(user == null){
-            throw new RuntimeException("User not found");
+            throw new ResourceNotFoundException("User not found");
         }
 
         Map<String, Object> claims = new HashMap<>();
@@ -106,7 +107,7 @@ public class AuthServiceImpl implements AuthService{
         .accessToken(newAccessToken)
         .refreshToken(newRefreshToken)
         .tokenType("Bearer")
-        .exporationTime(jwtTokenUtil.getAccessTokenExpiration())
+        .exporationTime(jwtTokenUtil.getAccessTokenExpiryDate())
         .build();
     }
 

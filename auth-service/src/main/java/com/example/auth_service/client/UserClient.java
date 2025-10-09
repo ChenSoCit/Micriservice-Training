@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
-import com.example.auth_service.common_lib.UserRegisterRequest;
+import com.example.auth_service.dtos.request.UserRegisterRequest;
 import com.example.auth_service.dtos.response.UserLoginResponse;
 import com.example.auth_service.dtos.response.UserResponse;
 
